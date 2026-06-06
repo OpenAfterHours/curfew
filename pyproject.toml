@@ -1,0 +1,99 @@
+[project]
+name = "curfew"
+version = "0.1.0"
+description = "Local-first Python dependency & module-boundary checker. No network, no binaries, zero runtime deps."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "OpenAfterHours" }]
+keywords = [
+    "dependencies",
+    "imports",
+    "architecture",
+    "linter",
+    "monorepo",
+    "uv",
+    "workspace",
+    "boundaries",
+    "module-boundaries",
+    "tach",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+# Zero runtime dependencies. This is the headline guarantee — the engine and CLI
+# run on the standard library alone, so `uv tool install curfew` pulls in nothing.
+dependencies = []
+
+[project.optional-dependencies]
+# Colour/pretty output only. Never required; curfew degrades to plain text without it.
+rich = ["rich>=13"]
+
+[project.scripts]
+curfew = "curfew.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OpenAfterHours/curfew"
+Repository = "https://github.com/OpenAfterHours/curfew"
+Documentation = "https://openafterhours.github.io/curfew/"
+Issues = "https://github.com/OpenAfterHours/curfew/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/curfew"]
+
+# Dev / docs tooling. These never become runtime dependencies of the published wheel.
+[dependency-groups]
+dev = [
+    "ruff>=0.10",
+    "ty>=0.0.1a1",
+    "pytest>=8",
+    "pytest-benchmark>=4",
+]
+docs = ["zensical"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+# Fixtures are deliberately "wrong" (forbidden imports, unused deps); never lint them.
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",   # pycodestyle / pyflakes
+    "I",             # isort
+    "N",             # pep8-naming
+    "UP",            # pyupgrade
+    "B",             # bugbear
+    "C4",            # comprehensions
+    "SIM",           # simplify
+    "PTH",           # use pathlib
+    "TID",           # tidy imports
+    "RUF",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["curfew"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --benchmark-disable"
+markers = ["benchmark: performance guard tests (timed only when --benchmark-enable)"]
