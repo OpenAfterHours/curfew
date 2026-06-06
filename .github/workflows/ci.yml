@@ -22,6 +22,8 @@ jobs:
         run: uv run ruff format --check .
       - name: Type check (ty)
         run: uv run ty check
+      - name: curfew self-check (dogfood)
+        run: uv run curfew check --color never
 
   test:
     runs-on: ${{ matrix.os }}
@@ -37,7 +39,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run tests
-        run: uv run --python ${{ matrix.python-version }} pytest
+        run: uv run pytest
 
   build:
     runs-on: ubuntu-latest
@@ -47,15 +49,38 @@ jobs:
         uses: astral-sh/setup-uv@v5
       - name: Build sdist + wheel
         run: uv build
-      - name: Verify zero runtime dependencies
-        # The headline guarantee: the wheel must declare no install-requires.
+      - name: Assert zero unconditional runtime dependencies
+        # The headline guarantee: the wheel may declare deps only behind extras.
         run: |
-          python -m zipfile -e dist/*.whl _wheel_check
-          if grep -R -i "^Requires-Dist:" _wheel_check/*.dist-info/METADATA | grep -v "extra ==" ; then
-            echo "::error::curfew must have zero unconditional runtime dependencies"; exit 1
-          fi
-          echo "OK: no unconditional runtime dependencies"
+          python - <<'PY'
+          import glob, sys, zipfile
+          wheel = glob.glob("dist/*.whl")[0]
+          archive = zipfile.ZipFile(wheel)
+          meta = next(n for n in archive.namelist() if n.endswith("METADATA"))
+          reqs = [
+              line for line in archive.read(meta).decode().splitlines()
+              if line.startswith("Requires-Dist:")
+          ]
+          unconditional = [r for r in reqs if "extra ==" not in r]
+          for r in reqs:
+              print(r)
+          if unconditional:
+              print("::error::curfew must have zero unconditional runtime dependencies")
+              sys.exit(1)
+          print("OK: zero unconditional runtime dependencies")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/*
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Regenerate dogfooded graph
+        run: uv run python scripts/gen_graph.py
+      - name: Build docs
+        run: uv run --group docs zensical build

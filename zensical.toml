@@ -1,0 +1,60 @@
+[project]
+site_name = "curfew"
+site_description = "Local-first Python dependency & module-boundary checker. No network, no binaries, zero runtime deps."
+site_author = "OpenAfterHours"
+site_url = "https://openafterhours.github.io/curfew/"
+repo_url = "https://github.com/OpenAfterHours/curfew"
+repo_name = "OpenAfterHours/curfew"
+copyright = "Copyright &copy; 2026 OpenAfterHours"
+
+nav = [
+    { "Home" = "index.md" },
+    { "Why curfew" = "why.md" },
+    { "Usage" = "usage.md" },
+    { "Configuration" = "configuration.md" },
+    { "Dependency graph" = "graph.md" },
+]
+
+[project.theme]
+language = "en"
+features = [
+    "content.code.copy",
+    "navigation.footer",
+    "navigation.indexes",
+    "navigation.sections",
+    "navigation.top",
+    "search.highlight",
+    "toc.follow",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+# Markdown extensions. The superfences custom fence renders ```mermaid blocks
+# client-side, so the dogfooded dependency graph stays local — no upload.
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.snippets]
+[project.markdown_extensions.pymdownx.superfences]
+custom_fences = [
+    { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true

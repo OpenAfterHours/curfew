@@ -104,3 +104,59 @@ python-version = "3.11"
 [tool.ty.src]
 # Fixtures contain deliberately broken imports/boundaries; never type-check them.
 exclude = ["tests/fixtures/**"]
+
+# curfew dogfoods itself: these rules document and enforce its own layering
+# (model/errors are leaves; engine layers build up; cli is the orchestrator).
+[tool.curfew]
+source_roots = ["src"]
+
+# The top-level package re-exports the public API (build_graph, load_config, ...).
+# Exact ("!") so it governs only the facade node, not every curfew.* submodule.
+[tool.curfew.modules."curfew!"]
+depends_on = ["curfew.checks", "curfew.config", "curfew.discovery", "curfew.graph"]
+
+[tool.curfew.modules."curfew.model"]
+depends_on = []
+
+[tool.curfew.modules."curfew.errors"]
+depends_on = []
+
+[tool.curfew.modules."curfew.matching"]
+depends_on = ["curfew.model"]
+
+[tool.curfew.modules."curfew.classify"]
+depends_on = ["curfew.model"]
+
+[tool.curfew.modules."curfew.extraction"]
+depends_on = ["curfew.model"]
+
+[tool.curfew.modules."curfew.report"]
+depends_on = ["curfew.model"]
+
+[tool.curfew.modules."curfew.scaffold"]
+depends_on = ["curfew.model"]
+
+[tool.curfew.modules."curfew.viz"]
+depends_on = ["curfew.model"]
+
+[tool.curfew.modules."curfew.discovery"]
+depends_on = ["curfew.classify", "curfew.errors", "curfew.model"]
+
+[tool.curfew.modules."curfew.graph"]
+depends_on = ["curfew.classify", "curfew.errors", "curfew.extraction", "curfew.model"]
+
+[tool.curfew.modules."curfew.config"]
+depends_on = ["curfew.classify", "curfew.discovery", "curfew.errors", "curfew.matching", "curfew.model"]
+
+[tool.curfew.modules."curfew.checks"]
+depends_on = ["curfew.classify", "curfew.matching", "curfew.model"]
+
+[tool.curfew.modules."curfew.cli"]
+depends_on = [
+    "curfew", "curfew.checks", "curfew.config", "curfew.errors", "curfew.extraction",
+    "curfew.graph", "curfew.matching", "curfew.model", "curfew.report",
+    "curfew.scaffold", "curfew.viz",
+]
+
+[tool.curfew.modules."curfew.__main__"]
+depends_on = ["curfew.cli"]
