@@ -1,0 +1,5 @@
+[project]
+name = "acme-core"
+version = "0.0.0"
+# requests is used by engine.py; click is declared but never imported (UNUSED).
+dependencies = ["requests>=2", "click>=8"]

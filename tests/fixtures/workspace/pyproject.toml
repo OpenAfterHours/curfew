@@ -1,0 +1,7 @@
+# uv workspace root (not itself a package). Two members live under packages/*.
+[tool.uv.workspace]
+members = ["packages/*"]
+
+# curfew config consumed by the boundary-check tests (phase 3).
+[tool.curfew.modules."acme_core.engine"]
+depends_on = []  # leaf: importing acme_core.internal is a boundary violation

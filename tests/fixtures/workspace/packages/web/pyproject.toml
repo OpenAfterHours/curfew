@@ -1,0 +1,6 @@
+[project]
+name = "acme-web"
+version = "0.0.0"
+# Only declares the workspace sibling. requests is leaked (declared by acme-core);
+# beautifulsoup4 (import name bs4) is undeclared by anyone.
+dependencies = ["acme-core"]

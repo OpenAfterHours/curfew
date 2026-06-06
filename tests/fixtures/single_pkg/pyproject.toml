@@ -1,0 +1,7 @@
+[project]
+name = "solo"
+version = "0.0.0"
+dependencies = ["pyyaml>=6"]
+
+[tool.curfew]
+source_roots = ["src"]

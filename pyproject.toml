@@ -97,3 +97,10 @@ known-first-party = ["curfew"]
 testpaths = ["tests"]
 addopts = "-q --benchmark-disable"
 markers = ["benchmark: performance guard tests (timed only when --benchmark-enable)"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+# Fixtures contain deliberately broken imports/boundaries; never type-check them.
+exclude = ["tests/fixtures/**"]
